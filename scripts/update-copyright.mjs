@@ -5,13 +5,6 @@
  * Released under MIT license. https://github.com/renbaoshuo/expo-harmony
  */
 
-/*!
- * @expo-harmony-copyright
- *
- * Copyright 2026-present, Baoshuo <i@baoshuo.ren> ( https://baoshuo.ren ).
- * Released under MIT license. https://github.com/renbaoshuo/expo-harmony
- */
-
 /* global Buffer, console, process, URL */
 
 import { execFileSync } from 'node:child_process';
@@ -49,16 +42,17 @@ const EXCLUDED_DIRECTORIES = new Set([
 const STYLES = {
   block: {
     leading: /^(?:\s+|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*(?:\r?\n|$))*/,
-    comments: /\/\*[\s\S]*?\*\//g,
+    comments: /(\/\*[\s\S]*?\*\/|\/\/[^\r\n]*)((?:[ \t]*\r?\n)*)/g,
     render: () => ['/*!', ` * ${MARKER}`, ' *', ...HEADER.map(line => ` * ${line}`), ' */'],
   },
   hash: {
     leading: /^(?:\s+|#[^\r\n]*(?:\r?\n|$))*/,
+    comments: new RegExp(String.raw`^(# ${MARKER}\r?\n(?:#[^\r\n]*\r?\n)*?# ${END_MARKER}[ \t]*)(?=\r?$)((?:[ \t]*\r?\n)*)`, 'gm'),
     render: () => [`# ${MARKER}`, '#', ...HEADER.map(line => `# ${line}`), `# ${END_MARKER}`],
   },
   html: {
     leading: /^(?:\s+|<!--[\s\S]*?-->)*/,
-    comments: /<!--[\s\S]*?-->/g,
+    comments: /(<!--[\s\S]*?-->)((?:[ \t]*\r?\n)*)/g,
     render: () => ['<!--', MARKER, '', ...HEADER, '-->'],
   },
 };
@@ -73,25 +67,13 @@ function sourceStyle(file) {
   if (HTML_EXTENSIONS.has(extension)) return 'html';
 }
 
-function removeHeaders(leading, styleName) {
-  const style = STYLES[styleName];
-  if (style.comments) {
-    leading = leading.replace(style.comments, (comment) => {
-      const lines = comment
-        .replace(/^\/\*\*?|\*\/$|^<!--|-->$/g, '')
-        .split(/\r?\n/)
-        .map(line => line.replace(/^\s*\* ?/, '').trim())
-        .filter(Boolean);
-      return lines[0] === MARKER ? '' : comment;
-    });
-  }
-  if (styleName === 'hash') {
-    leading = leading.replace(
-      new RegExp(`^(?:#\\r?\\n)?# ${MARKER}\\r?\\n(?:#[^\\r\\n]*\\r?\\n)*?# ${END_MARKER}[^\\r\\n]*(?:\\r?\\n|$)`, 'gm'),
-      ''
-    );
-  }
-  return leading;
+function hasMarker(comment) {
+  const firstLine = comment
+    .replace(/^\/\*[*!]?|\*\/$|^<!--|-->$|^# /g, '')
+    .split(/\r?\n/)
+    .map(line => line.replace(/^\s*\* ?/, '').trim())
+    .find(Boolean);
+  return firstLine === MARKER;
 }
 
 function updateSource(source, styleName) {
@@ -115,8 +97,16 @@ function updateSource(source, styleName) {
   if (prologue && !prologue.endsWith('\n')) prologue += newline;
   const style = STYLES[styleName];
   const leading = body.match(style.leading)[0];
-  body = (removeHeaders(leading, styleName) + body.slice(leading.length)).replace(/^(?:[ \t]*\r?\n)+/, '');
-  return bom + prologue + style.render().join(newline) + newline + newline + body;
+  const header = style.render().join(newline);
+  let found = false;
+  const updated = leading.replace(style.comments, (match, comment, spacing) => {
+    if (!hasMarker(comment)) return match;
+    if (found) return '';
+    found = true;
+    return header + spacing;
+  });
+  if (found) return bom + prologue + updated + body.slice(leading.length);
+  return bom + prologue + header + newline + newline + body.replace(/^(?:[ \t]*\r?\n)+/, '');
 }
 
 const { values: options, positionals } = parseArgs({
