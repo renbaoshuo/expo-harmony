@@ -1,3 +1,7 @@
+> [!Warning]
+>
+> 本项目已经被开源鸿蒙跨平台官方社区吸纳并进行统筹管理，主仓库迁移至 [atomgit.com/CPF-RN/expo-harmony](https://atomgit.com/CPF-RN/expo-harmony)，请前往新版主仓库获取源代码及最新发行信息。
+
 # expo-harmony
 
 **让 Expo 驱动的 React Native 应用程序在 HarmonyOS 上运行。**
@@ -15,12 +19,13 @@
 > - <small>GitHub 上的主线仓库：[github.com/renbaoshuo/expo-harmony](https://github.com/renbaoshuo/expo-harmony)</small>
 > - <small>AtomGit 上的镜像仓库：[atomgit.com/baoshuo/expo-harmony](https://atomgit.com/baoshuo/expo-harmony)</small>
 
-[![G-Star Selected by AtomGit](https://atomgit.com/baoshuo/expo-harmony/star/new_badge.svg)](https://atomgit.com/baoshuo/expo-harmony)
+[![G-Star Selected by AtomGit](https://atomgit.com/CPF-RN/expo-harmony/star/new_badge.svg)](https://atomgit.com/baoshuo/expo-harmony)
 
 目前的适配情况：
 
 - [`master`](https://github.com/renbaoshuo/expo-harmony/tree/master) 适配 Expo SDK 57 和 RNOH 0.86。
 - [`sdk-55`](https://github.com/renbaoshuo/expo-harmony/tree/sdk-55) 适配 Expo SDK 55 和 RNOH 0.84。
+- 后续版本在 [atomgit.com/CPF-RN/expo-harmony](https://atomgit.com/CPF-RN/expo-harmony) 上提供。
 
 ## Supported Libraries
 
